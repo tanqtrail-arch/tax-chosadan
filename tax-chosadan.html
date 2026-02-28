@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAX調査団</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&family=Rampart+One&family=Source+Code+Pro:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:#f5efd8; --paper2:#ede5c2; --paper3:#e4dab0;
+  --ink:#1a1008; --red:#c8150c; --red-l:#fde8e6;
+  --green:#0c6128; --green-l:#dff2e5;
+  --gold:#a07808; --gold-l:#fdf8e0;
+  --blue:#1a4a8a; --blue-l:#e8f0fc;
+  --purple:#6b21a8; --purple-l:#f3e8ff;
+  --gray:#5a5040; --border:#1a1008;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:#221508;
+  font-family:'Noto Serif JP',serif;
+  font-weight:700;
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:20px 12px;
+}
+#app{width:100%;max-width:640px;}
+.newspaper{
+  background:var(--paper);
+  border:3px solid var(--border);
+  box-shadow:7px 7px 0 #0a0500;
+  position:relative;
+}
+.newspaper::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Ccircle cx='1' cy='1' r='0.7' fill='rgba(0,0,0,0.04)'/%3E%3C/svg%3E");
+}
+.newspaper>*{position:relative;z-index:1;}
+
+/* MASTHEAD */
+.masthead{background:var(--ink);color:var(--paper);padding:14px 20px 10px;text-align:center;border-bottom:4px double var(--paper);}
+.masthead-eye{font-size:10px;letter-spacing:4px;opacity:.5;font-family:'Source Code Pro',monospace;margin-bottom:4px;}
+.masthead-title{font-family:'Rampart One',sans-serif;font-size:clamp(28px,7vw,46px);line-height:1.1;color:var(--paper);}
+.masthead-title span{color:#ff4433;}
+.masthead-sub{font-size:9px;letter-spacing:3px;opacity:.4;margin-top:4px;font-family:'Source Code Pro',monospace;}
+
+.breaking-bar{background:var(--red);color:#fff;font-size:13px;font-weight:900;padding:5px 16px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--border);}
+.breaking-tag{background:#fff;color:var(--red);font-size:11px;padding:2px 7px;font-weight:900;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ALT BAR */
+.alt-bar{background:var(--ink);color:var(--paper);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--border);}
+.alt-display{display:flex;align-items:center;gap:8px;}
+.alt-coin{font-size:20px;}
+.alt-label{font-size:11px;opacity:.6;font-family:'Source Code Pro',monospace;letter-spacing:1px;}
+.alt-num{font-family:'Source Code Pro',monospace;font-size:22px;font-weight:900;color:#fde047;transition:all .3s;}
+.alt-num.bump{animation:altBump .4s ease;}
+@keyframes altBump{0%,100%{transform:scale(1)}50%{transform:scale(1.4);color:#fff;}}
+.ranking-btn{background:var(--gold);color:var(--ink);border:2px solid var(--paper);padding:5px 12px;font-size:12px;font-weight:900;cursor:pointer;font-family:'Noto Serif JP',serif;letter-spacing:1px;}
+.ranking-btn:hover{background:#fde047;}
+
+.progress-wrap{background:var(--paper3);height:7px;border-bottom:2px solid var(--border);}
+.progress-fill{height:100%;background:var(--red);transition:width .5s ease;}
+
+/* SCREENS */
+.screen{display:none;padding:24px 20px;}
+.screen.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== NAME ENTRY ===== */
+.name-head{text-align:center;margin-bottom:24px;}
+.name-head h2{font-family:'Rampart One',sans-serif;font-size:clamp(22px,5vw,32px);line-height:1.3;border-top:3px solid var(--border);border-bottom:3px solid var(--border);padding:10px 0;margin:10px 0;}
+.name-head p{font-size:15px;color:var(--gray);line-height:1.9;margin-top:12px;}
+.name-input-wrap{margin-bottom:20px;}
+.name-input-lbl{font-size:12px;font-weight:900;letter-spacing:2px;color:var(--red);margin-bottom:8px;}
+.name-input{
+  width:100%;border:3px solid var(--border);
+  background:var(--paper2);padding:14px 16px;
+  font-family:'Noto Serif JP',serif;font-size:18px;font-weight:700;
+  color:var(--ink);outline:none;
+}
+.name-input:focus{border-color:var(--red);background:#fff;}
+.enter-btn{
+  width:100%;background:var(--ink);color:var(--paper);
+  border:3px solid var(--border);padding:18px;
+  font-family:'Rampart One',sans-serif;font-size:20px;letter-spacing:3px;
+  cursor:pointer;transition:all .15s;box-shadow:4px 4px 0 #0a0500;
+}
+.enter-btn:hover{background:var(--red);transform:translate(-2px,-2px);box-shadow:6px 6px 0 #0a0500;}
+
+/* ===== STAGE SELECT ===== */
+.stage-head{text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:3px solid var(--border);}
+.stage-head .player-name{font-size:13px;color:var(--red);font-weight:900;letter-spacing:2px;margin-bottom:6px;}
+.stage-head h2{font-family:'Rampart One',sans-serif;font-size:clamp(20px,5vw,30px);}
+.stages{display:grid;gap:14px;margin-bottom:20px;}
+
+.stage-card{
+  border:3px solid var(--border);padding:18px;
+  cursor:pointer;transition:all .15s;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;
+  background:var(--paper2);
+}
+.stage-card:hover:not(.locked){transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--border);}
+.stage-card.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.5);}
+.stage-card.cleared{border-color:var(--green);}
+
+.stage-icon{font-size:32px;}
+.stage-info{}
+.stage-name{font-family:'Rampart One',sans-serif;font-size:18px;margin-bottom:4px;}
+.stage-desc{font-size:12px;color:var(--gray);font-weight:700;line-height:1.6;}
+.stage-score{text-align:right;}
+.stage-badge{
+  font-family:'Source Code Pro',monospace;font-size:11px;font-weight:900;
+  padding:4px 8px;border:2px solid currentColor;
+}
+.stage-badge.cleared{color:var(--green);border-color:var(--green);}
+.stage-badge.locked{color:var(--gray);}
+.stage-badge.new{color:var(--red);border-color:var(--red);animation:blink 1.5s infinite;}
+.stage-alt{font-size:12px;color:var(--gold);font-weight:900;margin-top:4px;font-family:'Source Code Pro',monospace;}
+
+/* difficulty color bars */
+.stage-card.d1{border-left:6px solid #22c55e;}
+.stage-card.d2{border-left:6px solid #f59e0b;}
+.stage-card.d3{border-left:6px solid #dc2626;}
+
+/* ===== QUIZ ===== */
+.case-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.case-num{font-family:'Source Code Pro',monospace;font-size:12px;font-weight:700;color:var(--gray);letter-spacing:2px;}
+.country-tag{background:var(--ink);color:var(--paper);padding:4px 10px;font-size:13px;font-weight:900;}
+.stage-indicator{font-size:11px;font-weight:900;padding:3px 8px;border:2px solid currentColor;font-family:'Source Code Pro',monospace;}
+.si-1{color:#22c55e;} .si-2{color:#f59e0b;} .si-3{color:#dc2626;}
+
+.tax-name-box{border:4px solid var(--border);padding:20px 16px;margin-bottom:18px;text-align:center;background:var(--paper2);position:relative;}
+.tax-name-box::before{content:'📁 税金名';position:absolute;top:-14px;left:14px;background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:3px 10px;letter-spacing:2px;}
+.tax-name{font-family:'Rampart One',sans-serif;font-size:clamp(24px,6vw,42px);color:var(--ink);line-height:1.2;}
+.tax-name-en{font-family:'Source Code Pro',monospace;font-size:13px;font-weight:700;color:var(--gray);margin-top:6px;}
+
+.q-box{background:var(--ink);color:var(--paper);padding:14px 16px;margin-bottom:16px;border-left:6px solid var(--red);}
+.q-lbl{font-size:11px;letter-spacing:3px;font-weight:900;color:#ff7766;margin-bottom:6px;font-family:'Source Code Pro',monospace;}
+.q-box p{font-size:16px;font-weight:900;line-height:1.65;}
+
+.choices{display:grid;gap:10px;}
+.choice-btn{
+  width:100%;background:var(--paper);border:2.5px solid var(--border);
+  padding:15px 16px;text-align:left;
+  font-family:'Noto Serif JP',serif;font-size:15px;font-weight:900;
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:12px;line-height:1.5;color:var(--ink);
+}
+.choice-letter{
+  width:32px;height:32px;border:2.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Source Code Pro',monospace;font-weight:900;font-size:14px;
+  flex-shrink:0;background:var(--paper2);
+}
+.choice-btn:hover:not(:disabled){background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateX(4px);}
+.choice-btn:hover:not(:disabled) .choice-letter{background:var(--paper);color:var(--ink);border-color:var(--paper);}
+.choice-btn:disabled{cursor:default;}
+.choice-btn.correct{background:var(--green-l);border-color:var(--green);border-width:3px;color:var(--green);animation:correctGlow 1.2s ease forwards;}
+.choice-btn.correct .choice-letter{background:var(--green);color:#fff;border-color:var(--green);}
+.choice-btn.wrong{background:var(--red-l);border-color:var(--red);border-width:3px;color:#aaa;animation:wrongShake .4s ease;}
+.choice-btn.wrong .choice-letter{background:var(--red);color:#fff;border-color:var(--red);}
+
+@keyframes correctGlow{
+  0%{box-shadow:none;}
+  20%{box-shadow:0 0 0 4px #4ade80,0 0 24px 6px #4ade8088;background:#bbf7d0;}
+  50%{box-shadow:0 0 0 8px #22c55e66,0 0 40px 12px #22c55e44;background:#dcfce7;}
+  100%{box-shadow:0 0 0 3px var(--green);background:var(--green-l);}
+}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ===== REVEAL OVERLAY ===== */
+#revealOverlay{
+  display:none;position:fixed;inset:0;z-index:10000;
+  background:var(--ink);
+  flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  padding:30px;
+}
+#revealOverlay.show{display:flex;}
+
+.reveal-case{
+  font-family:'Source Code Pro',monospace;font-size:12px;font-weight:900;
+  letter-spacing:4px;color:#888;
+  opacity:0;animation:revealFadeIn .3s ease .1s forwards;
+}
+.reveal-country{
+  font-family:'Rampart One',sans-serif;
+  font-size:clamp(22px,6vw,36px);
+  color:var(--paper);
+  border:3px solid #555;padding:8px 24px;
+  opacity:0;transform:translateX(-60px);
+  animation:revealSlideIn .4s cubic-bezier(.34,1.56,.64,1) .3s forwards;
+}
+.reveal-tax{
+  font-family:'Rampart One',sans-serif;
+  font-size:clamp(36px,10vw,70px);
+  color:#ff4433;
+  text-align:center;line-height:1.15;
+  opacity:0;transform:scale(.4);
+  animation:revealPop .5s cubic-bezier(.34,1.56,.64,1) .7s forwards;
+  text-shadow:0 0 30px rgba(255,68,51,.5);
+}
+.reveal-en{
+  font-family:'Source Code Pro',monospace;font-size:14px;font-weight:700;
+  color:#888;letter-spacing:2px;
+  opacity:0;animation:revealFadeIn .3s ease 1.1s forwards;
+}
+.reveal-bar{
+  width:80%;height:4px;background:#333;margin-top:10px;
+  border-radius:2px;overflow:hidden;
+}
+.reveal-bar-fill{
+  height:100%;background:var(--red);width:0%;
+  animation:revealBarFill 1.2s ease 1.1s forwards;
+}
+@keyframes revealFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes revealSlideIn{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes revealPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes revealBarFill{from{width:0%}to{width:100%}}
+
+/* ANSWER */
+.result-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:18px;border:3px solid var(--border);font-family:'Rampart One',sans-serif;font-size:18px;}
+.result-bar.c{background:var(--green-l);color:var(--green);border-color:var(--green);}
+.result-bar.w{background:var(--red-l);color:var(--red);border-color:var(--red);}
+.result-icon{font-size:28px;}
+
+.report-box{border:2.5px solid var(--border);padding:16px;margin-bottom:16px;background:var(--paper2);position:relative;}
+.report-lbl{position:absolute;top:-13px;left:12px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:900;padding:3px 10px;letter-spacing:2px;font-family:'Source Code Pro',monospace;}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px;font-weight:700;margin-bottom:12px;line-height:1.75;}
+.fl{color:var(--red);font-weight:900;white-space:nowrap;}
+.description{font-size:14px;font-weight:700;line-height:2.0;border-top:1.5px solid var(--paper3);padding-top:12px;}
+
+.why-q{background:var(--ink);color:var(--paper);padding:14px 16px;margin-bottom:14px;border-left:6px solid var(--red);}
+.why-q p{font-size:16px;font-weight:900;line-height:1.65;}
+.why-choices{display:grid;gap:10px;margin-bottom:16px;}
+.why-btn{
+  width:100%;background:var(--paper);border:2.5px solid var(--border);
+  padding:13px 16px;text-align:left;
+  font-family:'Noto Serif JP',serif;font-size:14px;font-weight:900;
+  cursor:pointer;transition:all .15s;line-height:1.65;color:var(--ink);
+  display:flex;align-items:flex-start;gap:10px;
+}
+.why-num{font-family:'Source Code Pro',monospace;font-weight:900;background:var(--border);color:var(--paper);width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;}
+.why-btn:hover:not(:disabled){background:var(--ink);color:var(--paper);transform:translateX(4px);}
+.why-btn:hover:not(:disabled) .why-num{background:var(--paper);color:var(--ink);}
+.why-btn:disabled{cursor:default;}
+.why-btn.correct{background:var(--green-l);border-color:var(--green);border-width:3px;color:var(--green);animation:correctGlow 1.2s ease forwards;}
+.why-btn.correct .why-num{background:var(--green);color:#fff;}
+.why-btn.wrong{background:var(--red-l);border-color:var(--red);border-width:3px;color:#aaa;animation:wrongShake .4s ease;}
+.why-btn.wrong .why-num{background:var(--red);color:#fff;}
+
+.punchline{border:3px solid var(--gold);background:var(--gold-l);padding:16px;margin-bottom:18px;display:none;}
+.punchline.show{display:flex;gap:12px;align-items:flex-start;animation:fadeUp .3s ease;}
+.punch-icon{font-size:26px;flex-shrink:0;}
+.punch-txt{font-size:14px;font-weight:700;line-height:1.95;}
+
+.next-btn{display:none;width:100%;background:var(--red);color:#fff;border:3px solid var(--border);padding:16px;font-family:'Rampart One',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;transition:all .15s;box-shadow:4px 4px 0 #0a0500;}
+.next-btn.show{display:block;animation:fadeUp .3s ease;}
+.next-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #0a0500;}
+
+/* ===== STAGE CLEAR ===== */
+.clear-banner{text-align:center;padding:24px 0 20px;border-bottom:3px solid var(--border);margin-bottom:20px;}
+.clear-banner h2{font-family:'Rampart One',sans-serif;font-size:clamp(24px,6vw,38px);line-height:1.2;margin-bottom:8px;}
+.clear-emoji{font-size:48px;display:block;margin-bottom:10px;animation:bounce .6s infinite alternate;}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+
+.alt-earned-box{border:4px solid var(--gold);background:var(--gold-l);padding:20px;margin-bottom:20px;text-align:center;}
+.alt-earned-lbl{font-size:12px;letter-spacing:3px;font-weight:900;color:var(--gold);margin-bottom:12px;}
+.alt-earned-rows{display:grid;gap:8px;margin-bottom:14px;}
+.alt-row{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;padding:6px 0;border-bottom:1px solid var(--paper3);}
+.alt-row:last-child{border-bottom:none;}
+.alt-row-val{font-family:'Source Code Pro',monospace;font-size:16px;font-weight:900;color:var(--gold);}
+.alt-total-row{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:3px solid var(--border);}
+.alt-total-lbl{font-family:'Rampart One',sans-serif;font-size:18px;}
+.alt-total-val{font-family:'Source Code Pro',monospace;font-size:28px;font-weight:900;color:var(--red);}
+
+.score-summary{border:2.5px solid var(--border);padding:16px;margin-bottom:20px;background:var(--paper2);}
+.score-summary-lbl{font-size:11px;letter-spacing:2px;font-weight:900;color:var(--gray);margin-bottom:10px;font-family:'Source Code Pro',monospace;}
+.score-bar-wrap{background:var(--paper3);height:20px;border:2px solid var(--border);margin-bottom:8px;position:relative;}
+.score-bar-fill{height:100%;background:var(--green);transition:width 1s ease;}
+.score-bar-label{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;font-family:'Source Code Pro',monospace;}
+.score-fraction{font-size:18px;font-weight:900;text-align:center;}
+
+.back-btn{width:100%;background:var(--ink);color:var(--paper);border:3px solid var(--border);padding:16px;font-family:'Rampart One',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;box-shadow:4px 4px 0 #0a0500;transition:all .15s;}
+.back-btn:hover{background:var(--red);transform:translate(-2px,-2px);box-shadow:6px 6px 0 #0a0500;}
+
+/* ===== RANKING ===== */
+.rank-head{text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:3px solid var(--border);}
+.rank-head h2{font-family:'Rampart One',sans-serif;font-size:clamp(22px,5vw,32px);}
+.rank-head p{font-size:13px;color:var(--gray);margin-top:8px;font-weight:700;}
+.rank-table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+.rank-table th{background:var(--ink);color:var(--paper);padding:10px 12px;font-size:12px;font-weight:900;letter-spacing:2px;text-align:left;font-family:'Source Code Pro',monospace;}
+.rank-table td{padding:10px 12px;font-size:14px;font-weight:700;border-bottom:1.5px solid var(--paper3);}
+.rank-table tr:nth-child(even) td{background:var(--paper2);}
+.rank-table tr.me td{background:var(--gold-l);border-left:4px solid var(--gold);}
+.rank-num{font-family:'Source Code Pro',monospace;font-weight:900;font-size:16px;}
+.rank-1 .rank-num{color:#f59e0b;font-size:20px;}
+.rank-2 .rank-num{color:#94a3b8;font-size:18px;}
+.rank-3 .rank-num{color:#cd7c30;font-size:17px;}
+.rank-alt{font-family:'Source Code Pro',monospace;color:var(--gold);font-weight:900;}
+.rank-date{font-size:11px;color:var(--gray);font-family:'Source Code Pro',monospace;}
+.empty-rank{text-align:center;padding:30px;color:var(--gray);font-size:15px;font-weight:700;}
+.back-rank-btn{width:100%;background:var(--ink);color:var(--paper);border:3px solid var(--border);padding:14px;font-family:'Rampart One',sans-serif;font-size:16px;cursor:pointer;box-shadow:3px 3px 0 #0a0500;transition:all .15s;}
+.back-rank-btn:hover{background:var(--gold);color:var(--ink);transform:translate(-2px,-2px);}
+.my-rank-box{border:3px solid var(--gold);background:var(--gold-l);padding:14px;margin-bottom:14px;text-align:center;}
+.my-rank-box .mr-lbl{font-size:11px;letter-spacing:2px;color:var(--gold);margin-bottom:6px;}
+.my-rank-box .mr-rank{font-family:'Source Code Pro',monospace;font-size:32px;font-weight:900;color:var(--red);}
+.my-rank-box .mr-sub{font-size:13px;color:var(--gray);margin-top:4px;}
+
+/* FLASH */
+#flashOverlay{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;pointer-events:none;}
+#flashOverlay.show{display:flex;}
+.flash-bg{position:absolute;inset:0;}
+.flash-bg.cf{animation:flashC .7s ease forwards;background:#16a34a;}
+.flash-bg.wf{animation:flashW .7s ease forwards;background:#dc2626;}
+.flash-bg.sf{animation:flashC .8s ease forwards;background:#b45309;}
+@keyframes flashC{0%{opacity:.8}100%{opacity:0}}
+@keyframes flashW{0%{opacity:.8}100%{opacity:0}}
+.flash-stamp{position:relative;z-index:1;font-family:'Rampart One',sans-serif;font-size:clamp(52px,14vw,100px);letter-spacing:4px;border:8px solid #fff;color:#fff;padding:12px 24px;text-shadow:3px 3px 0 rgba(0,0,0,.25);}
+.flash-stamp.cs{animation:sPopC .5s cubic-bezier(.34,1.56,.64,1) forwards;}
+.flash-stamp.ws{animation:sPopW .5s cubic-bezier(.34,1.56,.64,1) forwards;}
+@keyframes sPopC{from{transform:rotate(-7deg) scale(.2);opacity:0}60%{transform:rotate(-7deg) scale(1.1)}to{transform:rotate(-7deg) scale(1);opacity:1}}
+@keyframes sPopW{from{transform:rotate(5deg) scale(.2);opacity:0}60%{transform:rotate(5deg) scale(1.1)}to{transform:rotate(5deg) scale(1);opacity:1}}
+
+.sparks{position:fixed;inset:0;pointer-events:none;z-index:9998;}
+.spark{position:absolute;border-radius:50%;opacity:0;animation:sparkFly .8s ease forwards;}
+@keyframes sparkFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+
+.footer{border-top:3px double var(--border);padding:10px 20px;text-align:center;font-size:10px;font-weight:700;color:var(--gray);letter-spacing:2px;font-family:'Source Code Pro',monospace;background:var(--paper2);}
+
+/* ===== ANIMATIONS ===== */
+/* 1. SpeedLines */
+#speedLines{
+  display:none;position:fixed;inset:0;width:100vw;height:100vh;
+  z-index:9990;pointer-events:none;
+}
+#speedLines.show{display:block;}
+.speed-line{
+  stroke-dasharray: 400; /* 十分な長さ */
+  stroke-dashoffset: 400;
+}
+#speedLines.show .speed-line{
+  animation: speedLineAnim 0.35s ease-out forwards;
+}
+@keyframes speedLineAnim{
+  0% { stroke-dashoffset: 400; opacity: 1; }
+  40% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="revealOverlay">
+  <div class="reveal-case" id="revealCase">CASE #001</div>
+  <div class="reveal-country" id="revealCountry">🇷🇺 ロシア</div>
+  <div class="reveal-tax" id="revealTax">ひげ税</div>
+  <div class="reveal-en" id="revealEn">Beard Tax</div>
+  <div class="reveal-bar"><div class="reveal-bar-fill"></div></div>
+</div>
+
+<div id="flashOverlay">
+  <div class="flash-bg" id="flashBg"></div>
+  <div class="flash-stamp" id="flashStamp"></div>
+</div>
+<div class="sparks" id="sparks"></div>
+
+<div id="app">
+<div class="newspaper">
+
+  <div class="masthead">
+    <div class="masthead-eye">世界のヘンな税金　捜査ファイル</div>
+    <div class="masthead-title">TAX<span>調査団</span></div>
+    <div class="masthead-sub">WORLD WEIRD TAX INVESTIGATION SQUAD</div>
+  </div>
+  <div class="breaking-bar">
+    <span class="breaking-tag">🚨 速報</span>
+    <span>世界のヘンな税金が続々発覚！あなたは全問わかるか？</span>
+  </div>
+
+  <!-- ALT BAR -->
+  <div class="alt-bar">
+    <div class="alt-display">
+      <span class="alt-coin">🪙</span>
+      <div>
+        <div class="alt-label">所持ALT</div>
+        <div class="alt-num" id="altDisplay">0</div>
+      </div>
+    </div>
+    <button class="ranking-btn" onclick="showRanking()">🏆 ランキング</button>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+
+  <!-- NAME ENTRY -->
+  <div class="screen" id="screen-name">
+    <div class="name-head">
+      <div style="font-size:12px;letter-spacing:3px;color:var(--red);font-weight:900;margin-bottom:10px;">🗞️ 捜査官登録</div>
+      <h2>まず名前を教えてくれ！</h2>
+      <p>ランキングに名前が載るよ。<br>本名でなくてもOK！</p>
+    </div>
+    <div class="name-input-wrap">
+      <div class="name-input-lbl">📋 捜査官コードネーム</div>
+      <input class="name-input" id="nameInput" type="text" placeholder="ここに名前を入力" maxlength="12">
+    </div>
+    <button class="enter-btn" onclick="registerName()">🔍 捜査開始！</button>
+  </div>
+
+  <!-- STAGE SELECT -->
+  <div class="screen" id="screen-stages">
+    <div class="stage-head">
+      <div class="player-name" id="playerNameDisp"></div>
+      <h2>ステージを選べ！</h2>
+    </div>
+    <div class="stages" id="stagesContainer"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="case-hdr">
+      <div class="case-num" id="caseNumber">Q 1 / 5</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div class="stage-indicator" id="stageIndicator"></div>
+        <div class="country-tag" id="countryBadge"></div>
+      </div>
+    </div>
+    <div class="tax-name-box">
+      <div class="tax-name" id="taxName"></div>
+      <div class="tax-name-en" id="taxNameEn"></div>
+    </div>
+    <div class="q-box">
+      <div class="q-lbl">🔎 捜査第１問</div>
+      <p id="q1text"></p>
+    </div>
+    <div class="choices" id="choicesContainer"></div>
+  </div>
+
+  <!-- ANSWER -->
+  <div class="screen" id="screen-answer">
+    <div class="result-bar" id="resultBar">
+      <span class="result-icon" id="resultIcon"></span>
+      <span id="resultText"></span>
+    </div>
+    <div class="report-box">
+      <div class="report-lbl">📁 捜査ファイル</div>
+      <div class="facts">
+        <span class="fl">📅 時代</span><span id="ansEra"></span>
+        <span class="fl">📍 場所</span><span id="ansPlace"></span>
+        <span class="fl">👤 制定者</span><span id="ansWho"></span>
+      </div>
+      <div class="description" id="ansDesc"></div>
+    </div>
+    <div class="why-q">
+      <div class="q-lbl">🔎 捜査第２問</div>
+      <p id="whyQ"></p>
+    </div>
+    <div class="why-choices" id="whyChoicesContainer"></div>
+    <div class="punchline" id="punchlineBox">
+      <span class="punch-icon" id="punchIcon"></span>
+      <div class="punch-txt" id="punchText"></div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()"></button>
+  </div>
+
+  <!-- STAGE CLEAR -->
+  <div class="screen" id="screen-clear">
+    <div class="clear-banner">
+      <span class="clear-emoji" id="clearEmoji">🎉</span>
+      <h2 id="clearTitle">ステージクリア！</h2>
+    </div>
+    <div class="alt-earned-box">
+      <div class="alt-earned-lbl">🪙 獲得ALT 内訳</div>
+      <div class="alt-earned-rows" id="altEarnedRows"></div>
+      <div class="alt-total-row">
+        <span class="alt-total-lbl">合計獲得</span>
+        <span class="alt-total-val" id="altEarnedTotal">+0 ALT</span>
+      </div>
+    </div>
+    <div class="score-summary">
+      <div class="score-summary-lbl">📊 ステージ成績</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" id="scoreFill" style="width:0%"></div>
+        <div class="score-bar-label" id="scoreBarLabel"></div>
+      </div>
+      <div class="score-fraction" id="scoreFraction"></div>
+    </div>
+    <button class="back-btn" onclick="backToStages()">← ステージ選択に戻る</button>
+  </div>
+
+  <!-- RANKING -->
+  <div class="screen" id="screen-ranking">
+    <div class="rank-head">
+      <h2>🏆 世界ランキング</h2>
+      <p>TAX調査団員の最高スコア一覧</p>
+    </div>
+    <!-- 名前未登録時のみ表示 -->
+    <div id="rankNameSection" style="display:none;margin-bottom:18px;">
+      <div style="border:3px solid var(--border);padding:16px;background:var(--paper2);">
+        <div style="font-size:12px;letter-spacing:2px;color:var(--red);font-weight:900;margin-bottom:10px;">📋 ランキングに登録するには名前が必要！</div>
+        <input class="name-input" id="nameInput" type="text" placeholder="捜査官コードネームを入力" maxlength="12" style="margin-bottom:10px;">
+        <button class="enter-btn" style="font-size:16px;padding:12px;" onclick="registerNameFromRanking()">🏆 登録してランキングを見る</button>
+      </div>
+    </div>
+    <div class="my-rank-box" id="myRankBox" style="display:none">
+      <div class="mr-lbl">あなたの順位</div>
+      <div class="mr-rank" id="myRankNum">—</div>
+      <div class="mr-sub" id="myRankSub"></div>
+    </div>
+    <table class="rank-table" id="rankTable">
+      <thead>
+        <tr>
+          <th>順位</th>
+          <th>捜査官名</th>
+          <th>ALT</th>
+          <th>日付</th>
+        </tr>
+      </thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+    <button class="back-rank-btn" onclick="backToStages()">← ステージ選択に戻る</button>
+  </div>
+
+  <div class="footer">TAX調査団 ── 世界のヘンな税金捜査ファイル ── Vol.1</div>
+</div>
+</div>
+
+<!-- Animations -->
+<!-- 1. SpeedLines -->
+<svg id="speedLines" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+  <g id="speedLinesGroup" stroke-width="4" stroke-linecap="round"></g>
+</svg>
+
+<script>
+// ===== DATA =====
+const stages = [
+  {
+    id:1, name:'🔍 初級捜査', diff:'d1', siClass:'si-1',
+    label:'BEGINNER', desc:'身近な税金から！まずはウォーミングアップ',
+    icon:'📰', clearEmoji:'🎉'
+  },
+  {
+    id:2, name:'🔎 中級捜査', diff:'d2', siClass:'si-2',
+    label:'ADVANCED', desc:'歴史の闇に迫れ！油断すると足をすくわれるぞ',
+    icon:'🗂️', clearEmoji:'🔥'
+  },
+  {
+    id:3, name:'🕵️ 特別捜査', diff:'d3', siClass:'si-3',
+    label:'EXPERT', desc:'最難関！世界の奇妙すぎる税金に挑め！',
+    icon:'💀', clearEmoji:'👑'
+  }
+];
+
+const allQuestions = [
+  // ===== 初級 (stage 1) =====
+  { stage:1, name:"ひげ税", nameEn:"Beard Tax", country:"🇷🇺 ロシア", era:"1698年〜", place:"ロシア帝国", who:"ピョートル大帝", q1:"この税金、何をしたら払わなければいけない？", q1choices:["ひげを生やす","散髪する","お風呂に入る","帽子をかぶる"], q1answer:0, description:"ピョートル大帝は「西洋風の近代国家をつくるぞ！」と決意した皇帝。ひげは「古くて野蛮なロシア」のシンボルと考え、ひげを生やしている人からお金を取りました。払うと「ひげ許可証」メダルをもらえました！", why:"なぜこの税金を作ったのでしょう？", whyChoices:["国のお金が足りなかったから","ひげが嫌いだったから","ロシアを西洋風の近代国家にしたかったから","戦争の準備をするため"], whyAnswer:2, punchIcon:"💈", punchline:"見た目を変えることで「国のイメージ」まで変えようとした！当時のロシア人はびっくりしたでしょうね。" },
+  { stage:1, name:"窓税", nameEn:"Window Tax", country:"🇬🇧 イギリス", era:"1696〜1851年", place:"イギリス", who:"ウィリアム3世", q1:"この税金、何をしたら払わなければいけない？", q1choices:["外を眺めたとき","家に窓がある","窓を割ったとき","カーテンを買ったとき"], q1answer:1, description:"家の窓の数で税金を決めました。賢い人たちは「じゃあ窓を塞いじゃえ！」とレンガで埋め始めました。今でもイギリスの古い建物にレンガで塞がれた窓跡が残っています！", why:"なぜ窓の数で税金を決めたのでしょう？", whyChoices:["窓が多いと防犯が大変だから","光を浴びるのは贅沢だと思ったから","窓の数は金持ちの証拠だと思ったから","ガラス屋さんが儲かるように"], whyAnswer:2, punchIcon:"🪟", punchline:"今でもイギリス旧市街でレンガで塞がれた窓跡が見つかる。節税の証拠がそのまま建物に残ってる！" },
+  { stage:1, name:"犬税", nameEn:"Hundesteuer", country:"🇩🇪 ドイツ", era:"19世紀〜現在も！", place:"ドイツ各都市", who:"地方自治体", q1:"この税金、何をしたら払わなければいけない？", q1choices:["公園で犬を散歩させる","犬を飼う","ドッグフードを買う","犬を病院に連れていく"], q1answer:1, description:"ドイツでは今でも犬を飼うと毎年税金がかかります。1匹あたり年間約1.5〜2万円。複数飼うと2匹目からさらに高くなります。犬には「Hundesteuermarke」という犬税メダルが渡されます。", why:"なぜ犬を飼うと税金がかかるのでしょう？", whyChoices:["犬が怖い人を守るため","犬の数を制限して管理するため","動物愛護の費用を集めるため","ドイツ人が犬を嫌いだったから"], whyAnswer:1, punchIcon:"🐕", punchline:"ドイツの犬税メダルはデザインが凝っていてコレクターに人気！世界一「犬を飼うのにお金のかかる国」かも。" },
+  { stage:1, name:"牛のおなら税", nameEn:"Methane Tax", country:"🇩🇰 デンマーク", era:"2030年〜（予定）", place:"デンマーク", who:"デンマーク政府", q1:"この税金、何をしたら払わなければいけない？", q1choices:["牧場を経営する","牛やブタなどの家畜を飼う","牛肉を食べる","農家として働く"], q1answer:1, description:"牛のゲップ・おならには「メタンガス」が大量に含まれ、地球温暖化の原因になっています。デンマークでは牛1頭あたり年間約4万円の税金を農家に課す計画があります。世界初の「おなら税」！", why:"なぜ牛のおならに税金をかけるのでしょう？", whyChoices:["農家を儲けさせないため","牛肉の消費を減らすため","メタンガスによる温暖化を減らすため","牛の数が増えすぎたため"], whyAnswer:2, punchIcon:"🐄", punchline:"メタンガスはCO₂より温暖化への影響が約80倍！「おなら」が地球の未来に関わるなんて、牛もびっくり。" },
+  { stage:1, name:"SNS税", nameEn:"Social Media Tax", country:"🇺🇬 ウガンダ", era:"2018年〜", place:"ウガンダ共和国", who:"ムセベニ大統領", q1:"この税金、何をしたら払わなければいけない？", q1choices:["ネットで買い物する","SNSを毎日使う","スマホを持つ","外国のサイトを見る"], q1answer:1, description:"Facebook・Twitter・WhatsAppなどを使うと、1日約0.6円の税金がかかりました。大統領は「SNSでデマが広がりすぎる」と怒っていました。批判者たちは「言論の自由を守れ！」と猛反発。VPNで回避する人が続出しました。", why:"なぜSNSに税金をかけたのでしょう？", whyChoices:["ITインフラを整備する費用のため","SNS依存症を減らすため","デマや批判的な言論を抑えるため","外国企業から利益を取り戻すため"], whyAnswer:2, punchIcon:"📱", punchline:"「情報をコントロールしたい権力者」と「自由に話したい市民」の戦いは現代も続いている！" },
+
+  // ===== 中級 (stage 2) =====
+  { stage:2, name:"尿税", nameEn:"Vectigal Urinae", country:"🏛️ 古代ローマ", era:"西暦69年〜", place:"ローマ帝国", who:"ウェスパシアヌス帝", q1:"この税金、何をしたら払わなければいけない？", q1choices:["お風呂に入りすぎたとき","人のおしっこを使って商売する","川で泳いだとき","公衆トイレを使ったとき"], q1answer:1, description:"当時、おしっこ（尿）は「洗濯」や「革のなめし」に使う貴重な材料でした！公衆トイレに集まった尿を使って商売していた業者に税金をかけたのです。息子が「汚いお金！」と怒ると、皇帝は「お金は臭わない」と言ったとか。", why:"なぜこの税を作ったのでしょう？", whyChoices:["トイレを清潔に保ちたかったから","ローマ軍の費用を集めるため","環境を守るため","尿が危険な物質だと思ったから"], whyAnswer:1, punchIcon:"🏛️", punchline:"「お金は臭わない」は今でも使われることわざ！どんな方法で稼いだお金も同じ価値だ、という意味。" },
+  { stage:2, name:"塩税（ガベル）", nameEn:"Gabelle", country:"🇫🇷 フランス", era:"14世紀〜1790年", place:"フランス王国", who:"フランス国王（歴代）", q1:"この税金、何をしたら払わなければいけない？", q1choices:["海で泳ぐ","塩を使う・買う","魚を食べる","料理をする"], q1answer:1, description:"塩は当時、肉や魚を腐らせないための「冷蔵庫代わり」の必需品でした。フランスでは国が塩を管理して高値で売り付け、しかも7歳以上は一定量必ず買わされました。この不公平な税がフランス革命の怒りの一因になりました！", why:"なぜ塩に税金をかけたのでしょう？", whyChoices:["塩を食べ過ぎる人が多かったから","生きるために全員が絶対使うから","塩が体に悪いと思ったから","海の資源を守るため"], whyAnswer:1, punchIcon:"🧂", punchline:"「逃げられない需要」に税をかけるのは権力者の古典的手法。この怒りがフランス革命へとつながった！" },
+  { stage:2, name:"独身税", nameEn:"Bachelor Tax", country:"🏛️ ローマ帝国", era:"紀元前9年〜", place:"ローマ帝国", who:"皇帝アウグストゥス", q1:"この税金、何をしたら払わなければいけない？", q1choices:["結婚をする","結婚しないでいる","子どもが生まれたとき","離婚するとき"], q1answer:1, description:"「結婚しない」というだけで税金を取られた驚きの税！ローマ帝国では戦争が続いて兵士が減っていたため、子どもを増やすことが最重要課題でした。ソ連でも1944年に「子どものいない男性」に同様の税金が課されました。", why:"なぜ独身でいることに税金をかけたのでしょう？", whyChoices:["独身者が贅沢三昧だと思ったから","結婚式で税収を得るため","人口を増やして兵士を確保するため","孤独な人を助けるため"], whyAnswer:2, punchIcon:"💍", punchline:"「結婚しないのは国家への裏切り！」今の時代なら大炎上するかも？人口問題は昔も今も権力者の悩みのタネ。" },
+  { stage:2, name:"影税（日陰税）", nameEn:"Shadow Tax", country:"🇮🇹 ベネチア共和国", era:"中世（14〜15世紀）", place:"ベネチア共和国", who:"ベネチア政府", q1:"この税金、何をしたら払わなければいけない？", q1choices:["日が当たらない部屋に住む","建物の影が道に落ちる","夜に商売をする","暗い色の服を着る"], q1answer:1, description:"建物の影が公共の道や隣の土地に落ちると、その「影の分」だけ税金を払わなければなりませんでした。土地が少ない水の都ベネチアでは、空間の一寸一分が大切な資源だったのです。", why:"なぜ「影」に税金をかけたのでしょう？", whyChoices:["影が縁起が悪いと信じていたから","公共の空間・光を独占することは有料とするため","日当たりが健康に関係すると思ったから","建物の高さ制限のため"], whyAnswer:1, punchIcon:"🌑", punchline:"「見えないものにも値段がつく」という発想が現代の炭素税・環境税につながっている！ベネチアは商売の天才の国だった。" },
+  { stage:2, name:"勇気税（臆病者税）", nameEn:"Cowardice Tax", country:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 スコットランド", era:"中世（12〜13世紀）", place:"スコットランド王国", who:"スコットランド国王", q1:"この税金、何をしたら払わなければいけない？", q1choices:["戦争で逃げた","戦争に参加しなかった","騎士の試験に落ちた","剣を持たずに歩いた"], q1answer:1, description:"戦争のとき「戦いたくない！」と言った男性は、代わりにお金を払うことで軍役を免除されました。このお金は「臆病のお金」と呼ばれました。ただし「臆病者」のレッテルを貼られる覚悟も必要でした。", why:"なぜ「戦わないこと」にお金を払わせたのでしょう？", whyChoices:["戦争の費用を集めるため","臆病な人を罰するため","軍の人数を増やすため","騎士道精神を広めるため"], whyAnswer:0, punchIcon:"⚔️", punchline:"「お金で役割を交換する」仕組みは現代の税金・社会保険にも通じる考え方。「戦わない代わりにお金を出す」という契約が社会をつくった。" },
+
+  // ===== 特別捜査 (stage 3) =====
+  { stage:3, name:"帽子税", nameEn:"Hat Tax", country:"🇬🇧 イギリス", era:"1784〜1811年", place:"イギリス", who:"ウィリアム・ピット首相", q1:"この税金、何をしたら払わなければいけない？", q1choices:["帽子屋を経営する","帽子をかぶる","帽子を輸入する","帽子を人にプレゼントする"], q1answer:1, description:"帽子は当時のファッションの必須アイテムで、高価なものほど「金持ちの証拠」でした。帽子に税金をかけることで、持っている数・値段で所得を測ろうとしたのです。帽子屋は帽子に「税金済み」のスタンプを押さなければなりませんでした。偽造すると死刑！", why:"なぜ帽子に税金をかけたのでしょう？", whyChoices:["流行を止めるため","高い帽子をかぶる人ほど金持ちと分かるから","帽子が危険だと思ったから","外国の帽子が増えすぎたから"], whyAnswer:1, punchIcon:"🎩", punchline:"偽造スタンプの使用は死刑！ファッションが命がけだった時代。税金のスタンプを帽子に押すなんて、今では考えられない。" },
+  { stage:3, name:"レンガ税", nameEn:"Brick Tax", country:"🇬🇧 イギリス", era:"1784〜1850年", place:"イギリス", who:"ウィリアム・ピット首相", q1:"この税金、何をしたら払わなければいけない？", q1choices:["家を買う","レンガを使って建物を建てる","建設会社を経営する","石を掘る"], q1answer:1, description:"レンガ1個ごとに税金がかかりました。しかし建設業者は賢く、「じゃあ1個のレンガを大きくすれば税金が少なくて済む！」と考えて巨大レンガを作り始めました。政府はすぐに「大きすぎるレンガには追加課税」と対抗！知恵比べが続きました。", why:"なぜレンガ1個ごとに税金をかけたのでしょう？", whyChoices:["建物が増えすぎたから","戦争（アメリカ独立戦争）の費用を集めるため","建設業者が儲けすぎていたから","レンガが希少だったから"], whyAnswer:1, punchIcon:"🧱", punchline:"税金を避けようとした人間の知恵 vs 政府の追いかけっこ！「巨大レンガ」は節税の歴史的傑作。今もイギリスの古い建物で見られる。" },
+  { stage:3, name:"腸詰め税（ソーセージ税）", nameEn:"Sausage Tax", country:"🇩🇪 バイエルン", era:"17〜18世紀", place:"バイエルン王国（現ドイツ）", who:"バイエルン選帝侯", q1:"この税金、何をしたら払わなければいけない？", q1choices:["肉を食べる","ソーセージを作る・売る","動物を飼う","市場に出かける"], q1answer:1, description:"バイエルンでは肉屋がソーセージを作るたびに税金を納めました。特に「白ソーセージ（ヴァイスヴルスト）」が人気になるにつれ、課税額も上がっていきました。今でもミュンヘンの白ソーセージは朝しか食べない習慣があり、これはもともと「腐らないうちに食べろ」という実用的な理由からでした。", why:"なぜソーセージに税金をかけたのでしょう？", whyChoices:["肉を食べすぎる人が多かったから","肉屋という職業が儲かりすぎていたから","食肉加工は高度な技術だったから","宗教的な理由で肉を制限するため"], whyAnswer:1, punchIcon:"🌭", punchline:"ミュンヘンの白ソーセージ文化の背景に税金の歴史あり！美食と権力の複雑な関係は今も変わらない。" },
+  { stage:3, name:"トランプカード税", nameEn:"Playing Card Tax", country:"🇬🇧 イギリス", era:"1588〜1960年", place:"イギリス", who:"エリザベス1世", q1:"この税金、何をしたら払わなければいけない？", q1choices:["カジノで遊ぶ","トランプカードを持つ・売る","賭け事をする","カードゲームで勝つ"], q1answer:1, description:"なんと370年以上も続いた長寿の税金！トランプのスペードのエース（A）は必ず政府発行の特別なものを使わないといけませんでした。このカードが「税金済み」の証明だったのです。偽造すると死刑。1960年にようやく廃止されました。", why:"なぜトランプカードに税金をかけたのでしょう？", whyChoices:["ギャンブルを減らすため","トランプを使う人が金持ちと分かるから","印刷業者を助けるため","王室のゲームだったから"], whyAnswer:1, punchIcon:"🃏", punchline:"370年以上続いた税金！スペードのAが特別な理由はここにある。今でもトランプのAは特別なデザインが多いのはその名残という説も。" },
+  { stage:3, name:"日光税（太陽税）", nameEn:"Sunshine Tax", country:"🇪🇸 スペイン バレアレス諸島", era:"2016年〜", place:"バレアレス諸島（マヨルカ島など）", who:"バレアレス州政府", q1:"この税金、何をしたら払わなければいけない？", q1choices:["日焼けする","観光客として島に泊まる","ビーチで泳ぐ","太陽光パネルを設置する"], q1answer:1, description:"地中海の美しい島・マヨルカに観光客が押し寄せすぎて、環境破壊が深刻になりました。そこで観光客が1泊するごとに「太陽税」という観光税を課したのです。集めたお金は島の環境保護と持続可能な観光に使われています。", why:"なぜこの税金を作ったのでしょう？", whyChoices:["島の財政が厳しかったから","観光客が多すぎて島の環境が壊れていたから","外国人が増えすぎたから","太陽光が強すぎるから"], whyAnswer:1, punchIcon:"☀️", punchline:"観光地の「オーバーツーリズム」は世界的な問題。美しい場所を守るために「来た人が払う」仕組みは今後も広がっていきそう！" }
+];
+
+// ===== STATE =====
+let playerName = '';
+let totalALT = 0;
+let clearedStages = [];   // [1, 2, 3]
+let stageScores = {};     // {1: {score, perfect}, 2:...}
+let currentStageId = 0;
+let currentQIdx = 0;
+let stageQuestions = [];
+let stageScore = 0;
+let q1done = false, q2done = false;
+
+// ===== STORAGE HELPERS =====
+async function savePersonalData() {
+  try {
+    await window.storage.set('tax_player', JSON.stringify({
+      name: playerName,
+      totalALT,
+      clearedStages,
+      stageScores
+    }));
+  } catch(e) {}
+}
+
+async function loadPersonalData() {
+  try {
+    const r = await window.storage.get('tax_player');
+    if (r && r.value) {
+      const d = JSON.parse(r.value);
+      playerName = d.name || '';
+      totalALT = d.totalALT || 0;
+      clearedStages = d.clearedStages || [];
+      stageScores = d.stageScores || {};
+    }
+  } catch(e) {}
+}
+
+async function saveToLeaderboard() {
+  try {
+    // Get existing leaderboard
+    let board = [];
+    try {
+      const r = await window.storage.get('tax_leaderboard', true);
+      if (r && r.value) board = JSON.parse(r.value);
+    } catch(e) { board = []; }
+
+    // Remove old entry for this player
+    board = board.filter(e => e.name !== playerName);
+    // Add new entry
+    board.push({ name: playerName, alt: totalALT, date: new Date().toLocaleDateString('ja-JP') });
+    // Sort descending
+    board.sort((a,b) => b.alt - a.alt);
+    // Keep top 50
+    board = board.slice(0, 50);
+
+    await window.storage.set('tax_leaderboard', JSON.stringify(board), true);
+  } catch(e) {}
+}
+
+async function getLeaderboard() {
+  try {
+    const r = await window.storage.get('tax_leaderboard', true);
+    if (r && r.value) return JSON.parse(r.value);
+  } catch(e) {}
+  return [];
+}
+
+// ===== AUDIO =====
+let audioCtx = null;
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function playCorrect() {
+  try {
+    const ctx = getCtx();
+    [[523,0],[659,.1],[784,.2],[1047,.35]].forEach(([f,t])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=f; o.type='sine';
+      g.gain.setValueAtTime(0,ctx.currentTime+t);
+      g.gain.linearRampToValueAtTime(.3,ctx.currentTime+t+.03);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.35);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+.4);
+    });
+  } catch(e){}
+}
+function playWrong() {
+  try {
+    const ctx = getCtx();
+    [[220,0],[196,.15]].forEach(([f,t])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=f; o.type='sawtooth';
+      g.gain.setValueAtTime(0,ctx.currentTime+t);
+      g.gain.linearRampToValueAtTime(.25,ctx.currentTime+t+.04);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.4);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+.5);
+    });
+  } catch(e){}
+}
+function playClear() {
+  try {
+    const ctx = getCtx();
+    [[523,0],[659,.1],[784,.2],[880,.3],[1047,.5],[1175,.65],[1319,.8]].forEach(([f,t])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=f; o.type='sine';
+      g.gain.setValueAtTime(0,ctx.currentTime+t);
+      g.gain.linearRampToValueAtTime(.25,ctx.currentTime+t+.04);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.5);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+.6);
+    });
+  } catch(e){}
+}
+
+// ===== SPARKS =====
+function spawnSparks(correct) {
+  const container = document.getElementById('sparks');
+  const colors = correct
+    ? ['#4ade80','#22c55e','#bbf7d0','#fde047','#fff']
+    : ['#f87171','#dc2626','#fca5a5'];
+  for (let i=0; i<18; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const angle = Math.random()*360, dist = 60+Math.random()*120;
+    const rad = angle*Math.PI/180;
+    s.style.cssText = `left:${35+Math.random()*30}%;top:${30+Math.random()*40}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;--tx:${Math.cos(rad)*dist}px;--ty:${Math.sin(rad)*dist}px;animation-delay:${Math.random()*.15}s;animation-duration:${.6+Math.random()*.4}s;`;
+    container.appendChild(s);
+    setTimeout(()=>s.remove(),1200);
+  }
+}
+
+// ===== FLASH =====
+function showFlash(correct) {
+  const o=document.getElementById('flashOverlay'), bg=document.getElementById('flashBg'), st=document.getElementById('flashStamp');
+  o.classList.add('show');
+  bg.className='flash-bg '+(correct?'cf':'wf');
+  st.className='flash-stamp '+(correct?'cs':'ws');
+  st.textContent=correct?'正解！':'不正解';
+  setTimeout(()=>o.classList.remove('show'),900);
+}
+
+// ===== UI HELPERS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+function updateALTDisplay(newVal) {
+  const el = document.getElementById('altDisplay');
+  el.textContent = newVal;
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+}
+
+function addALT(amount) {
+  totalALT += amount;
+  updateALTDisplay(totalALT);
+}
+
+// ===== NAME ENTRY =====
+async function registerName() {
+  const input = document.getElementById('nameInput').value.trim();
+  if (!input) { alert('名前を入力してね！'); return; }
+  playerName = input;
+  await loadPersonalData();
+  playerName = input; // restore after load
+  updateALTDisplay(totalALT);
+  await savePersonalData();
+  showStageSelect();
+}
+
+// ===== STAGE SELECT =====
+function showStageSelect() {
+  document.getElementById('playerNameDisp').textContent = `🕵️ 捜査官：${playerName}`;
+  updateALTDisplay(totalALT);
+  const container = document.getElementById('stagesContainer');
+  container.innerHTML = '';
+  stages.forEach((st, idx) => {
+    const unlocked = idx === 0 || clearedStages.includes(idx); // stage 1 always unlocked, 2 needs 1 clear, 3 needs 2 clear
+    const cleared = clearedStages.includes(st.id);
+    const sc = stageScores[st.id];
+
+    const card = document.createElement('div');
+    card.className = `stage-card ${st.diff}` + (unlocked ? '' : ' locked') + (cleared ? ' cleared' : '');
+    card.innerHTML = `
+      <div class="stage-icon">${st.icon}</div>
+      <div class="stage-info">
+        <div class="stage-name">${st.name}</div>
+        <div class="stage-desc">${st.desc}</div>
+        ${sc ? `<div class="stage-alt">ベストスコア：${sc.score}/10問 （${sc.alt}ALT獲得）</div>` : ''}
+      </div>
+      <div class="stage-score">
+        <div class="stage-badge ${cleared?'cleared':unlocked?'new':'locked'}">${cleared?'✅ CLEAR':unlocked?'▶ START':'🔒 LOCK'}</div>
+      </div>
+    `;
+    if (unlocked) card.onclick = () => startStage(st.id);
+    container.appendChild(card);
+  });
+  document.getElementById('progressBar').style.width = `${(clearedStages.length/3)*100}%`;
+  showScreen('stages');
+}
+
+// ===== STAGE QUIZ =====
+function startStage(stageId) {
+  currentStageId = stageId;
+  stageQuestions = allQuestions.filter(q => q.stage === stageId);
+  currentQIdx = 0;
+  stageScore = 0;
+  showQuizQuestion();
+}
+
+function showReveal(d, qNum, total, callback) {
+  const ov = document.getElementById('revealOverlay');
+
+  // テキストをセット
+  document.getElementById('revealCase').textContent    = `CASE #${String(qNum).padStart(3,'0')} / 0${total}`;
+  document.getElementById('revealCountry').textContent = d.country;
+  document.getElementById('revealTax').textContent     = d.name;
+  document.getElementById('revealEn').textContent      = d.nameEn;
+
+  // アニメをリセット（クラス付け直し）
+  ov.querySelectorAll('[class^="reveal-"]').forEach(el => {
+    el.style.animation = 'none';
+    void el.offsetWidth; // reflow
+    el.style.animation = '';
+  });
+
+  ov.classList.add('show');
+
+  // 効果音：ドン
+  try {
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.value = 120;
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(.4, ctx.currentTime+.05);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+.6);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime+.7);
+    // ン（高め）
+    const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o2.connect(g2); g2.connect(ctx.destination);
+    o2.type = 'sine'; o2.frequency.value = 220;
+    g2.gain.setValueAtTime(0, ctx.currentTime+.7);
+    g2.gain.linearRampToValueAtTime(.2, ctx.currentTime+.75);
+    g2.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+1.1);
+    o2.start(ctx.currentTime+.7); o2.stop(ctx.currentTime+1.2);
+  } catch(e){}
+
+  // 2.3秒後にクイズ画面へ
+  setTimeout(() => {
+    ov.classList.remove('show');
+    callback();
+  }, 2300);
+}
+
+function showQuizQuestion() {
+  const d = stageQuestions[currentQIdx];
+  q1done = false; q2done = false;
+  const st = stages.find(s=>s.id===currentStageId);
+
+  document.getElementById('progressBar').style.width = `${(currentQIdx/(stageQuestions.length*2))*100}%`;
+  document.getElementById('caseNumber').textContent = `Q ${currentQIdx+1} / ${stageQuestions.length}`;
+  document.getElementById('stageIndicator').className = `stage-indicator ${st.siClass}`;
+  document.getElementById('stageIndicator').textContent = st.label;
+  document.getElementById('countryBadge').textContent = d.country;
+  document.getElementById('taxName').textContent = d.name;
+  document.getElementById('taxNameEn').textContent = d.nameEn;
+  document.getElementById('q1text').textContent = d.q1;
+
+  const c = document.getElementById('choicesContainer'); c.innerHTML = '';
+  ['A','B','C','D'].forEach((l,i) => {
+    const btn = document.createElement('button'); btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-letter">${l}</span>${d.q1choices[i]}`;
+    btn.onclick=()=>answerQ1(i,btn); c.appendChild(btn);
+  });
+  // ★ 演出してからクイズ表示
+  showReveal(d, currentQIdx+1, stageQuestions.length, () => {
+    showScreen('quiz');
+  });
+}
+
+function answerQ1(idx, btn) {
+  if (q1done) return; q1done = true;
+  const d = stageQuestions[currentQIdx];
+  document.querySelectorAll('.choice-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===d.q1answer) b.classList.add('correct');
+    else if(i===idx) b.classList.add('wrong');
+  });
+  const ok = idx === d.q1answer;
+  
+  // アニメーション呼び出し
+  showSpeedLines(ok);
+
+  if (ok) { stageScore++; addALT(10); }
+  if(ok) playCorrect(); else playWrong();
+  showFlash(ok); spawnSparks(ok);
+  setTimeout(()=>showAnswer(ok), 1000);
+}
+
+function showAnswer(ok) {
+  const d = stageQuestions[currentQIdx];
+  const bar = document.getElementById('resultBar');
+  bar.className='result-bar '+(ok?'c':'w');
+  document.getElementById('resultIcon').textContent=ok?'✅':'❌';
+  document.getElementById('resultText').textContent=ok?'正解！よく見破った！':`不正解…正解は「${d.q1choices[d.q1answer]}」`;
+  document.getElementById('ansEra').textContent=d.era;
+  document.getElementById('ansPlace').textContent=d.place;
+  document.getElementById('ansWho').textContent=d.who;
+  document.getElementById('ansDesc').textContent=d.description;
+  document.getElementById('whyQ').textContent=d.why;
+
+  const wc=document.getElementById('whyChoicesContainer'); wc.innerHTML='';
+  d.whyChoices.forEach((c,i)=>{
+    const btn=document.createElement('button'); btn.className='why-btn';
+    btn.innerHTML=`<span class="why-num">${i+1}</span>${c}`;
+    btn.onclick=()=>answerQ2(i,btn); wc.appendChild(btn);
+  });
+  document.getElementById('punchlineBox').classList.remove('show');
+  document.getElementById('nextBtn').classList.remove('show');
+  showScreen('answer');
+}
+
+function answerQ2(idx, btn) {
+  if (q2done) return; q2done = true;
+  const d = stageQuestions[currentQIdx];
+  document.querySelectorAll('.why-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===d.whyAnswer) b.classList.add('correct');
+    else if(i===idx) b.classList.add('wrong');
+  });
+  const ok = idx === d.whyAnswer;
+  if (ok) { stageScore++; addALT(10); }
+  if(ok) playCorrect(); else playWrong();
+  showFlash(ok); spawnSparks(ok);
+
+  setTimeout(()=>{
+    document.getElementById('punchIcon').textContent=d.punchIcon;
+    document.getElementById('punchText').textContent=d.punchline;
+    document.getElementById('punchlineBox').classList.add('show');
+    const nb=document.getElementById('nextBtn'); nb.classList.add('show');
+    const isLast = currentQIdx >= stageQuestions.length-1;
+    nb.textContent = isLast ? '🏁 ステージ完了！' : `次の問題へ (${currentQIdx+2}/${stageQuestions.length}) →`;
+  },600);
+}
+
+function nextQuestion() {
+  currentQIdx++;
+  if (currentQIdx >= stageQuestions.length) {
+    showStageClear();
+  } else {
+    showQuizQuestion();
+  }
+}
+
+// ===== STAGE CLEAR =====
+async function showStageClear() {
+  const totalQ = stageQuestions.length * 2; // 10
+  const perfect = stageScore === totalQ;
+  const clearBonus = 50;
+  const perfectBonus = perfect ? 50 : 0;
+
+  // Add bonuses
+  addALT(clearBonus + perfectBonus);
+
+  // Update state
+  if (!clearedStages.includes(currentStageId)) clearedStages.push(currentStageId);
+  const prevBest = stageScores[currentStageId]?.score || 0;
+  if (stageScore > prevBest || !stageScores[currentStageId]) {
+    stageScores[currentStageId] = { score: stageScore, alt: stageScore*10 + clearBonus + perfectBonus };
+  }
+
+  await savePersonalData();
+  await saveToLeaderboard();
+
+  const st = stages.find(s=>s.id===currentStageId);
+  document.getElementById('clearEmoji').textContent = st.clearEmoji;
+  document.getElementById('clearTitle').textContent = `${st.name} クリア！`;
+
+  const rows = document.getElementById('altEarnedRows');
+  rows.innerHTML = `
+    <div class="alt-row"><span>✅ 正解ボーナス</span><span class="alt-row-val">+${stageScore*10} ALT</span></div>
+    <div class="alt-row"><span>🏁 クリアボーナス</span><span class="alt-row-val">+${clearBonus} ALT</span></div>
+    ${perfect ? `<div class="alt-row"><span>⭐ 全問正解ボーナス</span><span class="alt-row-val">+${perfectBonus} ALT</span></div>` : ''}
+  `;
+  document.getElementById('altEarnedTotal').textContent = `+${stageScore*10+clearBonus+perfectBonus} ALT`;
+
+  const pct = (stageScore/totalQ)*100;
+  document.getElementById('scoreFill').style.width = pct+'%';
+  document.getElementById('scoreBarLabel').textContent = Math.round(pct)+'%';
+  document.getElementById('scoreFraction').textContent = `${stageScore} / ${totalQ} 問正解`;
+
+  playClear();
+  showScreen('clear');
+}
+
+function backToStages() {
+  showStageSelect();
+}
+
+// ===== RANKING =====
+async function showRanking() {
+  // 名前未設定なら入力フォームを見せてランキングも表示
+  const rankNameSection = document.getElementById('rankNameSection');
+  if (!playerName) {
+    rankNameSection.style.display = 'block';
+  } else {
+    rankNameSection.style.display = 'none';
+  }
+
+  const board = await getLeaderboard();
+  const tbody = document.getElementById('rankBody');
+  tbody.innerHTML = '';
+
+  if (board.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-rank">まだ誰も登録していない！<br>最初のランキング入りを目指せ！</div></td></tr>`;
+  } else {
+    board.slice(0,20).forEach((entry, i) => {
+      const rank = i+1;
+      const isMe = entry.name === playerName;
+      const tr = document.createElement('tr');
+      if(isMe) tr.className='me';
+      if(rank===1) tr.classList.add('rank-1');
+      if(rank===2) tr.classList.add('rank-2');
+      if(rank===3) tr.classList.add('rank-3');
+      const medal = rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'';
+      tr.innerHTML=`
+        <td><span class="rank-num">${medal||rank}</span></td>
+        <td>${entry.name}${isMe?' 👈':''}${entry.name==='kkさん'||entry.name==='kk'?'（君）':''}</td>
+        <td class="rank-alt">${entry.alt} ALT</td>
+        <td class="rank-date">${entry.date}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Show my rank
+  const myIdx = board.findIndex(e=>e.name===playerName);
+  const myRankBox = document.getElementById('myRankBox');
+  if (myIdx>=0) {
+    myRankBox.style.display='block';
+    document.getElementById('myRankNum').textContent = `${myIdx+1}位`;
+    document.getElementById('myRankSub').textContent = `${playerName} / ${totalALT} ALT`;
+  } else {
+    myRankBox.style.display='none';
+  }
+
+  showScreen('ranking');
+}
+
+// ===== ANIMATION FUNCTIONS =====
+function initSpeedLines() {
+  const group = document.getElementById('speedLinesGroup');
+  group.innerHTML = '';
+  // 中心(200,200)から外側へ16本の線（360/16 = 22.5度ずつ）
+  for (let i = 0; i < 16; i++) {
+    const angle = (i * 22.5) * Math.PI / 180;
+    const r1 = 80; // 内側の開始位置
+    const r2 = 300; // 外側の終了位置
+    const x1 = 200 + Math.cos(angle) * r1;
+    const y1 = 200 + Math.sin(angle) * r1;
+    const x2 = 200 + Math.cos(angle) * r2;
+    const y2 = 200 + Math.sin(angle) * r2;
+    
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', y2);
+    line.setAttribute('class', 'speed-line');
+    group.appendChild(line);
+  }
+}
+initSpeedLines();
+
+function showSpeedLines(correct) {
+  const sl = document.getElementById('speedLines');
+  const group = document.getElementById('speedLinesGroup');
+  // 色の変更
+  const color = correct ? 'var(--ink)' : 'var(--red)';
+  group.setAttribute('stroke', color);
+  
+  // アニメーションのリセットと開始
+  sl.classList.remove('show');
+  void sl.offsetWidth; // reflow
+  sl.classList.add('show');
+  
+  // 0.35s後に非表示
+  setTimeout(() => {
+    sl.classList.remove('show');
+  }, 350);
+}
+
+// ===== INIT =====
+document.getElementById('nameInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter') registerNameFromRanking();
+});
+
+async function registerNameFromRanking() {
+  const input = document.getElementById('nameInput').value.trim();
+  if (!input) { alert('名前を入力してね！'); return; }
+  playerName = input;
+  await savePersonalData();
+  await saveToLeaderboard();
+  showRanking(); // reload ranking with name set
+}
+
+// 起動時はステージ選択から
+(async () => {
+  await loadPersonalData();
+  updateALTDisplay(totalALT);
+  showStageSelect();
+})();
+</script>
+</body>
+</html>
